@@ -17,10 +17,10 @@ module Hanami
 
         # @since 2.0.0
         # @api private
-        def call(slice)
+        def call(slice, force: false)
           camelized_slice_name = inflector.camelize(slice)
 
-          fs.write(
+          fs.create_or_skip(
             "test/slices/#{slice}/action_test.rb",
             Hanami::CLI::RubyFileGenerator.class(
               "ActionTest",
@@ -32,10 +32,11 @@ module Hanami
                 "  skip \"Add tests for #{camelized_slice_name} actions\"",
                 "end"
               ]
-            )
+            ),
+            force:
           )
 
-          fs.write("test/slices/#{slice}/actions/.keep", "")
+          fs.create_or_skip("test/slices/#{slice}/actions/.keep", "", force:)
         end
 
         private

@@ -12,12 +12,12 @@ module Hanami
           @inflector = inflector
         end
 
-        def call(key:, namespace:, base_path:)
+        def call(key:, namespace:, base_path:, force: false)
           ruby_class_file = mailer_ruby_class_file(key:, namespace:, base_path:)
           test_file_path = ruby_class_file.path.gsub(/\.rb$/, "_test.rb")
           mailer_class_name = ruby_class_file.fully_qualified_name
 
-          fs.write(test_file_path, test_content(mailer_class_name))
+          fs.create_or_skip(test_file_path, test_content(mailer_class_name), force:)
         end
 
         private
