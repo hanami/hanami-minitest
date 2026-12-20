@@ -26,82 +26,92 @@ module Hanami
         def append_gemfile
           gemfile_template = Hanami.bundled?("hanami-db") ? "gemfile_db" : "gemfile"
 
-          fs.append(
+          append_unless_present(
             fs.expand_path("Gemfile"),
             fs.read(fs.expand_path(fs.join("generators", "templates", gemfile_template), __dir__))
           )
         end
 
         def append_gitignore
-          fs.append(
+          append_unless_present(
             fs.expand_path(".gitignore"),
             fs.read(fs.expand_path(fs.join("generators", "templates", "gitignore"), __dir__))
           )
         end
 
+        def append_unless_present(path, content)
+          return if fs.exist?(path) && fs.read(path).include?(content)
+
+          fs.append(path, content)
+        end
+
         def copy_test_helper
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "helper.rb"), __dir__),
-            fs.expand_path(fs.join("test", "test_helper.rb"))
+            fs.join("test", "test_helper.rb")
           )
         end
 
         def copy_support_minitest
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "support_minitest.rb"), __dir__),
-            fs.expand_path(fs.join("test", "support", "minitest.rb"))
+            fs.join("test", "support", "minitest.rb")
           )
         end
 
         def copy_support_db
           return unless Hanami.bundled?("hanami-db")
 
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "support_db.rb"), __dir__),
-            fs.expand_path(fs.join("test", "support", "db.rb"))
+            fs.join("test", "support", "db.rb")
           )
 
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "support_db_cleaning.rb"), __dir__),
-            fs.expand_path(fs.join("test", "support", "db", "cleaning.rb"))
+            fs.join("test", "support", "db", "cleaning.rb")
           )
         end
 
         def copy_support_features
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "support_features.rb"), __dir__),
-            fs.expand_path(fs.join("test", "support", "features.rb"))
+            fs.join("test", "support", "features.rb")
           )
         end
 
         def copy_support_operations
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "support_operations.rb"), __dir__),
-            fs.expand_path(fs.join("test", "support", "operations.rb"))
+            fs.join("test", "support", "operations.rb")
           )
         end
 
         def copy_support_mailers
           return unless Hanami.bundled?("hanami-mailer")
 
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "support_mailers.rb"), __dir__),
-            fs.expand_path(fs.join("test", "support", "mailers.rb"))
+            fs.join("test", "support", "mailers.rb")
           )
         end
 
         def copy_support_requests
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "support_requests.rb"), __dir__),
-            fs.expand_path(fs.join("test", "support", "requests.rb"))
+            fs.join("test", "support", "requests.rb")
           )
         end
 
         def generate_request_test
-          fs.cp(
+          copy_unless_present(
             fs.expand_path(fs.join("generators", "templates", "request.rb"), __dir__),
-            fs.expand_path(fs.join("test", "requests", "root_test.rb"))
+            fs.join("test", "requests", "root_test.rb")
           )
+        end
+
+        def copy_unless_present(source, target)
+          fs.create_or_skip(target, fs.read(source))
         end
       end
 

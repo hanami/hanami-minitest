@@ -4,7 +4,8 @@ require "test_helper"
 
 class Hanami::Minitest::Commands::InstallTest < ::Minitest::Test
   def setup
-    @fs = Dry::Files.new
+    @stdout = StringIO.new
+    @fs = Hanami::CLI::Files.new(stdout: @stdout)
     @dir = Dir.mktmpdir
     @subject = Hanami::Minitest::Commands::Install.new(fs: @fs)
   end
@@ -261,6 +262,40 @@ class Hanami::Minitest::Commands::InstallTest < ::Minitest::Test
       refute @fs.exist?("test/support/db.rb")
       refute @fs.exist?("test/support/db/cleaning.rb")
       refute @fs.exist?("test/support/mailers.rb")
+    end
+  end
+
+  def test_does_not_overwrite_existing_files_or_duplicate_additions_when_run_again
+    within_application_directory do
+      Hanami.stub(:bundled?, ->(gem) { ["hanami-db", "hanami-mailer"].include?(gem) }) do
+        @subject.call
+
+        existing_files = %w[
+          test/test_helper.rb
+          test/support/minitest.rb
+          test/support/db.rb
+          test/support/db/cleaning.rb
+          test/support/features.rb
+          test/support/operations.rb
+          test/support/mailers.rb
+          test/support/requests.rb
+          test/requests/root_test.rb
+        ]
+        existing_files.each { |path| @fs.write(path, "# existing #{path}\n") }
+        gemfile = @fs.read("Gemfile")
+        gitignore = @fs.read(".gitignore")
+        @stdout.truncate(0)
+        @stdout.rewind
+
+        @subject.call
+
+        existing_files.each do |path|
+          assert_equal "# existing #{path}\n", @fs.read(path)
+          assert_includes @stdout.string, "skip  #{path}\n"
+        end
+        assert_equal gemfile, @fs.read("Gemfile")
+        assert_equal gitignore, @fs.read(".gitignore")
+      end
     end
   end
 
