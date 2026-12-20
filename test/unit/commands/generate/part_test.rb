@@ -4,7 +4,8 @@ require "test_helper"
 
 class Hanami::Minitest::Commands::Generate::PartTest < ::Minitest::Test
   def setup
-    @fs = Dry::Files.new
+    @stdout = StringIO.new
+    @fs = Hanami::CLI::Files.new(stdout: @stdout)
     @subject = Hanami::Minitest::Commands::Generate::Part.new(fs: @fs)
   end
 
@@ -129,6 +130,7 @@ class Hanami::Minitest::Commands::Generate::PartTest < ::Minitest::Test
         end
       EXPECTED
       assert_equal base_slice_part_test, @fs.read("test/slices/main/views/part_test.rb")
+      assert_includes @stdout.string, "create  test/slices/main/views/part_test.rb"
 
       part_test = <<~EXPECTED
         # frozen_string_literal: true
@@ -185,6 +187,65 @@ class Hanami::Minitest::Commands::Generate::PartTest < ::Minitest::Test
       @subject.call(name: "client", slice: "main", skip_tests: true)
 
       refute @fs.exist?("test/slices/main/views/parts/client_test.rb")
+    end
+  end
+
+  # Existing test files
+
+  def test_skips_existing_part_test_file_for_app
+    within_application_directory do
+      @fs.write("test/views/parts/client_test.rb", "# my test\n")
+
+      @subject.call(name: "client")
+
+      assert_equal "# my test\n", @fs.read("test/views/parts/client_test.rb")
+      assert_includes @stdout.string, "skip  test/views/parts/client_test.rb"
+    end
+  end
+
+  def test_overwrites_existing_part_test_file_for_app_when_force_given
+    within_application_directory do
+      @fs.write("test/views/parts/client_test.rb", "# my test\n")
+
+      @subject.call(name: "client", force: true)
+
+      assert_includes @fs.read("test/views/parts/client_test.rb"), "class ClientTest < Hanami::Minitest::Test"
+      assert_includes @stdout.string, "update  test/views/parts/client_test.rb"
+    end
+  end
+
+  def test_skips_existing_part_test_file_for_slice
+    within_application_directory do
+      @fs.write("test/slices/main/views/parts/client_test.rb", "# my test\n")
+
+      @subject.call(name: "client", slice: "main")
+
+      assert_equal "# my test\n", @fs.read("test/slices/main/views/parts/client_test.rb")
+      assert_includes @stdout.string, "skip  test/slices/main/views/parts/client_test.rb"
+    end
+  end
+
+  def test_overwrites_existing_part_test_file_for_slice_when_force_given
+    within_application_directory do
+      @fs.write("test/slices/main/views/parts/client_test.rb", "# my test\n")
+
+      @subject.call(name: "client", slice: "main", force: true)
+
+      assert_includes @fs.read("test/slices/main/views/parts/client_test.rb"),
+        "class ClientTest < Hanami::Minitest::Test"
+      assert_includes @stdout.string, "update  test/slices/main/views/parts/client_test.rb"
+    end
+  end
+
+  def test_does_not_overwrite_existing_base_part_test_files_when_force_given
+    within_application_directory do
+      @fs.write("test/views/part_test.rb", "# my test\n")
+      @fs.write("test/slices/main/views/part_test.rb", "# my test\n")
+
+      @subject.call(name: "client", slice: "main", force: true)
+
+      assert_equal "# my test\n", @fs.read("test/views/part_test.rb")
+      assert_equal "# my test\n", @fs.read("test/slices/main/views/part_test.rb")
     end
   end
 

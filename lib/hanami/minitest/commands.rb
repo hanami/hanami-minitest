@@ -117,16 +117,16 @@ module Hanami
 
       module Generate
         class Slice < Hanami::CLI::Commands::App::Command
-          def call(name:)
+          def call(name:, force: false)
             slice = inflector.underscore(Shellwords.shellescape(name))
 
             generator = Generators::Slice.new(fs:, inflector:)
-            generator.call(slice)
+            generator.call(slice, force:)
           end
         end
 
         class Action < Hanami::CLI::Commands::App::Command
-          def call(name:, slice: nil, skip_tests: false)
+          def call(name:, slice: nil, skip_tests: false, force: false)
             return if skip_tests
 
             slice = inflector.underscore(Shellwords.shellescape(slice)) if slice
@@ -136,24 +136,24 @@ module Hanami
             base_path = slice ? "test/slices/#{slice}" : "test"
 
             generator = Generators::Action.new(fs:, inflector:)
-            generator.call(key:, namespace:, base_path:)
+            generator.call(key:, namespace:, base_path:, force:)
           end
         end
 
         class Part < Hanami::CLI::Commands::App::Command
-          def call(name:, slice: nil, skip_tests: false)
+          def call(name:, slice: nil, skip_tests: false, force: false)
             return if skip_tests
 
             slice = inflector.underscore(Shellwords.shellescape(slice)) if slice
             name = inflector.underscore(Shellwords.shellescape(name))
 
             generator = Generators::Part.new(fs:, inflector:)
-            generator.call(app.namespace, slice, name)
+            generator.call(app.namespace, slice, name, force:)
           end
         end
 
         class Operation < Hanami::CLI::Commands::App::Command
-          def call(name:, slice: nil, skip_tests: false)
+          def call(name:, slice: nil, skip_tests: false, force: false)
             return if skip_tests
 
             slice = inflector.underscore(Shellwords.shellescape(slice)) if slice
@@ -163,12 +163,12 @@ module Hanami
             base_path = slice ? "test/slices/#{slice}" : "test"
 
             generator = Generators::Operation.new(fs:, inflector:)
-            generator.call(key:, namespace:, base_path:)
+            generator.call(key:, namespace:, base_path:, force:)
           end
         end
 
         class Mailer < Hanami::CLI::Commands::App::Command
-          def call(name:, slice: nil, skip_tests: false)
+          def call(name:, slice: nil, skip_tests: false, force: false)
             return if skip_tests
 
             slice = inflector.underscore(Shellwords.shellescape(slice)) if slice
@@ -178,7 +178,7 @@ module Hanami
             base_path = slice ? "test/slices/#{slice}" : "test"
 
             generator = Generators::Mailer.new(fs:, inflector:)
-            generator.call(key:, namespace:, base_path:)
+            generator.call(key:, namespace:, base_path:, force:)
           end
         end
       end

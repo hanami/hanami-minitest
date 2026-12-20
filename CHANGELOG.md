@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   Then make your feature tests inherit from `FeatureTest` (not `Hanami::Minitest::FeatureTest`), and your request tests inherit from `RequestTest` (not `Hanami::Minitest::RequestTest`). This includes `test/requests/root_test.rb`.
 - Use the app's inflector when generating tests for `hanami generate slice`, so the module name in the generated test respects the app's custom inflections (such as acronyms). (@timriley in #12)
 - Make the `install` hook safe to run more than once by skipping existing files and duplicate additions to `Gemfile` and `.gitignore`. (@timriley in #15)
+- Skip existing test files in `hanami generate` commands, instead of overwriting them. A "skip" message is printed for each skipped file. Pass `--force` to overwrite them. (@timriley in #16)
 
 ### Security
 

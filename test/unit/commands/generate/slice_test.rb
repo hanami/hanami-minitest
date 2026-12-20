@@ -4,7 +4,8 @@ require "test_helper"
 
 class Hanami::Minitest::Commands::Generate::SliceTest < ::Minitest::Test
   def setup
-    @fs = Dry::Files.new
+    @stdout = StringIO.new
+    @fs = Hanami::CLI::Files.new(stdout: @stdout)
     @subject = Hanami::Minitest::Commands::Generate::Slice.new(fs: @fs)
   end
 
@@ -27,6 +28,7 @@ class Hanami::Minitest::Commands::Generate::SliceTest < ::Minitest::Test
       EXPECTED
 
       assert_equal action_test, @fs.read("test/slices/main/action_test.rb")
+      assert_includes @stdout.string, "create  test/slices/main/action_test.rb"
     end
   end
 
@@ -58,6 +60,32 @@ class Hanami::Minitest::Commands::Generate::SliceTest < ::Minitest::Test
 
       assert_equal action_test, @fs.read("test/slices/my_slice/action_test.rb")
       assert_equal "", @fs.read("test/slices/my_slice/actions/.keep")
+    end
+  end
+
+  def test_skips_existing_files
+    within_application_directory do
+      @fs.write("test/slices/main/action_test.rb", "# my test\n")
+      @fs.write("test/slices/main/actions/.keep", "")
+
+      @subject.call(name: "main")
+
+      assert_equal "# my test\n", @fs.read("test/slices/main/action_test.rb")
+      assert_includes @stdout.string, "skip  test/slices/main/action_test.rb"
+      assert_includes @stdout.string, "skip  test/slices/main/actions/"
+    end
+  end
+
+  def test_overwrites_existing_files_when_force_given
+    within_application_directory do
+      @fs.write("test/slices/main/action_test.rb", "# my test\n")
+      @fs.write("test/slices/main/actions/.keep", "")
+
+      @subject.call(name: "main", force: true)
+
+      assert_includes @fs.read("test/slices/main/action_test.rb"), "class ActionTest < Hanami::Minitest::Test"
+      assert_includes @stdout.string, "update  test/slices/main/action_test.rb"
+      assert_includes @stdout.string, "update  test/slices/main/actions/"
     end
   end
 

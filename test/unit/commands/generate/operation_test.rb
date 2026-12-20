@@ -4,7 +4,8 @@ require "test_helper"
 
 class Hanami::Minitest::Commands::Generate::OperationTest < ::Minitest::Test
   def setup
-    @fs = Dry::Files.new
+    @stdout = StringIO.new
+    @fs = Hanami::CLI::Files.new(stdout: @stdout)
     @subject = Hanami::Minitest::Commands::Generate::Operation.new(fs: @fs)
   end
 
@@ -34,6 +35,7 @@ class Hanami::Minitest::Commands::Generate::OperationTest < ::Minitest::Test
       RUBY
 
       assert_equal operation_test, @fs.read("test/books/add_test.rb")
+      assert_includes @stdout.string, "create  test/books/add_test.rb"
     end
   end
 
@@ -59,6 +61,28 @@ class Hanami::Minitest::Commands::Generate::OperationTest < ::Minitest::Test
 
       assert_includes @fs.read("test/slices/main/books/add_test.rb"),
         "class Main::Books::AddTest < Hanami::Minitest::Test"
+    end
+  end
+
+  def test_skips_existing_test_file
+    within_application_directory do
+      @fs.write("test/books/add_test.rb", "# my test\n")
+
+      @subject.call(name: "books.add")
+
+      assert_equal "# my test\n", @fs.read("test/books/add_test.rb")
+      assert_includes @stdout.string, "skip  test/books/add_test.rb"
+    end
+  end
+
+  def test_overwrites_existing_test_file_when_force_given
+    within_application_directory do
+      @fs.write("test/books/add_test.rb", "# my test\n")
+
+      @subject.call(name: "books.add", force: true)
+
+      assert_includes @fs.read("test/books/add_test.rb"), "class Bookshelf::Books::AddTest < Hanami::Minitest::Test"
+      assert_includes @stdout.string, "update  test/books/add_test.rb"
     end
   end
 

@@ -17,16 +17,18 @@ module Hanami
 
         # @since 2.1.0
         # @api private
-        def call(app, slice, name)
+        def call(app, slice, name, force: false)
           camelized_app_name = inflector.camelize(app)
           camelized_slice_name = slice ? inflector.camelize(slice) : nil
           camelized_name = inflector.camelize(name)
           underscored_name = inflector.underscore(name)
 
           if slice
-            generate_for_slice(slice, camelized_app_name, camelized_slice_name, camelized_name, underscored_name)
+            generate_for_slice(
+              slice, camelized_app_name, camelized_slice_name, camelized_name, underscored_name, force:
+            )
           else
-            generate_for_app(camelized_app_name, camelized_name, underscored_name)
+            generate_for_app(camelized_app_name, camelized_name, underscored_name, force:)
           end
         end
 
@@ -38,24 +40,28 @@ module Hanami
 
         # @since 2.1.0
         # @api private
-        def generate_for_slice(slice, camelized_app_name, camelized_slice_name, camelized_name, underscored_name)
+        def generate_for_slice(
+          slice, camelized_app_name, camelized_slice_name, camelized_name, underscored_name, force:
+        )
           generate_base_part_for_app(camelized_app_name)
           generate_base_part_for_slice(slice, camelized_slice_name)
 
-          fs.write(
+          fs.create_or_skip(
             "test/slices/#{slice}/views/parts/#{underscored_name}_test.rb",
-            part_test_content(camelized_slice_name, camelized_name)
+            part_test_content(camelized_slice_name, camelized_name),
+            force:
           )
         end
 
         # @since 2.1.0
         # @api private
-        def generate_for_app(camelized_app_name, camelized_name, underscored_name)
+        def generate_for_app(camelized_app_name, camelized_name, underscored_name, force:)
           generate_base_part_for_app(camelized_app_name)
 
-          fs.write(
+          fs.create_or_skip(
             "test/views/parts/#{underscored_name}_test.rb",
-            part_test_content(camelized_app_name, camelized_name)
+            part_test_content(camelized_app_name, camelized_name),
+            force:
           )
         end
 
