@@ -10,11 +10,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- Declare the `--skip-tests` option for each `hanami generate` command that hanami-minitest hooks into, using Dry CLI's `Registry#option`. hanami-minitest no longer depends on hanami-cli to declare this option. The `--skip-tests` flag works as before. (@timriley in #12)
-
 ### Deprecated
 
 ### Removed
+
+### Fixed
+
+### Security
+
+[Unreleased]: https://github.com/hanami/hanami-minitest/compare/v3.1.0...main
+
+## [3.1.0] - 2026-12-21
+
+### Changed
+
+- Declare the `--skip-tests` option for each `hanami generate` command that hanami-minitest hooks into, using Dry CLI's `Registry#option`. hanami-minitest no longer depends on hanami-cli to declare this option. The `--skip-tests` flag works as before. (@timriley in #12)
 
 ### Fixed
 
@@ -41,9 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Make the `install` hook safe to run more than once by skipping existing files and duplicate additions to `Gemfile` and `.gitignore`. (@timriley in #15)
 - Skip existing test files in `hanami generate` commands, instead of overwriting them. A "skip" message is printed for each skipped file. Pass `--force` to overwrite them. (@timriley in #16)
 
-### Security
-
-[Unreleased]: https://github.com/hanami/hanami-minitest/compare/v3.0.0...main
+[3.1.0]: https://github.com/hanami/hanami-minitest/compare/v3.0.0...v3.1.0
 
 ## [3.1.0.rc1] - 2026-11-27
 
